@@ -3,8 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSKAIChat</title>
+  <title>JIM Aİ</title>
   <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-elevated: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bubble-user: #111318;
+      --bubble-user-text: #ffffff;
+      --bubble-bot: #e9ecef;
+      --bubble-bot-text: #111827;
+      --accent: #111318;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -14,8 +28,8 @@
     }
 
     body {
-      background-color: #0f1117;
-      color: #f3f4f6;
+      background-color: var(--bg-page);
+      color: var(--text-main);
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -24,77 +38,100 @@
     }
 
     header {
-      background-color: #161922;
-      border-bottom: 1px solid #262b38;
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--border-subtle);
       padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
 
     .icon-btn {
-      background-color: #1e2433;
-      border: 1px solid #30394d;
-      color: #f3f4f6;
-      border-radius: 10px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 11px;
       width: 36px;
       height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
+      font-size: 1rem;
       cursor: pointer;
       flex-shrink: 0;
     }
 
     .brand {
       font-weight: 700;
-      font-size: 0.98rem;
-      color: #ffffff;
+      font-size: 0.96rem;
+      color: var(--text-main);
       white-space: nowrap;
     }
 
-    .account-btn {
-      background-color: #1e2433;
-      border: 1px solid #30394d;
-      color: #93c5fd;
+    .mode-select {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 0.76rem;
+      font-weight: 600;
+      outline: none;
       cursor: pointer;
-      max-width: 115px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .account-pill {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 95px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       direction: ltr;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
       flex-shrink: 0;
     }
 
-    .status {
-      font-size: 0.78rem;
-      color: #34d399;
-      white-space: nowrap;
+    .status-dot.error {
+      background-color: #ef4444;
     }
 
-    .drawer-backdrop {
+    .status-dot.busy {
+      background-color: #f59e0b;
+    }
+        .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(0, 0, 0, 0.58);
+      background-color: rgba(15, 23, 42, 0.35);
       display: none;
       z-index: 900;
     }
@@ -106,16 +143,17 @@
     .drawer {
       position: fixed;
       top: 0;
-      right: -290px;
-      width: 280px;
-      max-width: 82vw;
+      right: -300px;
+      width: 286px;
+      max-width: 84vw;
       height: 100dvh;
-      background-color: #141720;
-      border-left: 1px solid #262c3a;
+      background-color: var(--bg-page);
+      border-left: 1px solid var(--border-subtle);
       z-index: 950;
       display: flex;
       flex-direction: column;
       transition: right 0.22s ease;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.1);
     }
 
     .drawer.open {
@@ -123,8 +161,8 @@
     }
 
     .drawer-top {
-      padding: 14px 12px;
-      border-bottom: 1px solid #242936;
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -133,39 +171,66 @@
 
     .new-chat-btn {
       flex: 1;
-      background-color: #2563eb;
+      background-color: var(--accent);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      text-align: center;
     }
 
     .close-drawer-btn {
-      background-color: #1e2433;
-      border: 1px solid #30394d;
-      color: #e5e7eb;
-      border-radius: 10px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 11px;
       width: 36px;
       height: 36px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .drawer-title {
-      padding: 10px 14px 6px;
-      font-size: 0.8rem;
-      color: #9ca3af;
+    .drawer-tools {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-tool-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-tool-btn:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .drawer-section-label {
+      padding: 10px 14px 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .history-list {
       flex: 1;
       overflow-y: auto;
-      padding: 6px 10px 14px;
+      padding: 4px 10px 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -175,110 +240,211 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 10px;
-      border-radius: 10px;
-      background-color: #1a1f2b;
-      border: 1px solid transparent;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       cursor: pointer;
     }
 
     .history-item.active {
-      background-color: #222a3b;
-      border-color: #3b82f6;
+      background-color: #e2e8f0;
+      border-color: #94a3b8;
     }
 
     .history-item-title {
       flex: 1;
-      font-size: 0.86rem;
-      color: #f3f4f6;
+      font-size: 0.85rem;
+      color: var(--text-main);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       text-align: right;
     }
 
-    .delete-chat-btn {
-      background-color: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
-      cursor: pointer;
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
       flex-shrink: 0;
     }
 
-    .empty-history {
-      padding: 20px 12px;
-      text-align: center;
-      font-size: 0.84rem;
-      color: #9ca3af;
+    .mini-act-btn {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      cursor: pointer;
     }
-        .auth-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(10, 12, 18, 0.92);
+
+    .mini-act-btn.del {
+      color: #dc2626;
+      border-color: #fecaca;
+      background-color: #fef2f2;
+    }
+
+    .drawer-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-account-info {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .settings-trigger {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .more-menu {
+      position: fixed;
+      top: 54px;
+      left: 12px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      z-index: 960;
+      display: none;
+      flex-direction: column;
+      min-width: 175px;
+      overflow: hidden;
+    }
+
+    .more-menu.show {
+      display: flex;
+    }
+
+    .more-menu button {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .more-menu button:last-child {
+      border-bottom: none;
+      color: #dc2626;
+    }
+
+    .more-menu button:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 1200;
     }
 
-    .auth-overlay.hidden {
-      display: none;
+    .modal-backdrop.show {
+      display: flex;
     }
 
-    .auth-card {
+    .modal-card {
       width: 100%;
-      max-width: 360px;
-      background-color: #161922;
-      border: 1px solid #2b3242;
-      border-radius: 16px;
-      padding: 20px 16px;
+      max-width: 380px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
     }
 
-    .auth-card h2 {
-      font-size: 1.08rem;
-      color: #ffffff;
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .auth-card p {
-      font-size: 0.86rem;
-      color: #9ca3af;
-      line-height: 1.5;
+    .modal-head h3 {
+      font-size: 1rem;
+      color: var(--text-main);
     }
 
-    .auth-card input {
+    .modal-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .modal-card input,
+    .modal-card select {
       width: 100%;
-      background-color: #1e222d;
-      border: 1px solid #323a4d;
-      color: #ffffff;
+      background-color: var(--bg-page);
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
+      padding: 9px 11px;
+      font-size: 0.92rem;
       outline: none;
       user-select: text;
-      direction: ltr;
-      text-align: left;
     }
 
-    .auth-card input:focus {
-      border-color: #3b82f6;
-    }
-
-    .auth-card button {
-      background-color: #2563eb;
+    .primary-btn {
+      background-color: var(--accent);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -286,41 +452,38 @@
     main {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 16px 14px 24px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      background-color: var(--bg-page);
+      position: relative;
     }
 
     .msg {
-      max-width: 85%;
+      max-width: 84%;
       padding: 12px 14px;
-      border-radius: 14px;
-      line-height: 1.55;
-      font-size: 0.96rem;
+      border-radius: 16px;
+      line-height: 1.58;
+      font-size: 0.95rem;
       white-space: pre-wrap;
       word-break: break-word;
       position: relative;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .msg.active {
-      transform: scale(0.985);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
     .msg.bot {
       align-self: flex-start;
-      background-color: #1e222d;
-      border: 1px solid #2c3242;
-      color: #f3f4f6;
-      border-bottom-left-radius: 4px;
+      background-color: var(--bubble-bot);
+      color: var(--bubble-bot-text);
+      border-bottom-left-radius: 5px;
     }
 
     .msg.user {
       align-self: flex-end;
-      background-color: #2563eb;
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
+      background-color: var(--bubble-user);
+      color: var(--bubble-user-text);
+      border-bottom-right-radius: 5px;
     }
 
     .msg-file-tag {
@@ -328,22 +491,51 @@
       margin-bottom: 6px;
       padding: 3px 8px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       background-color: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+      color: inherit;
       direction: ltr;
+    }
+
+    .msg.bot .msg-file-tag {
+      background-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .scroll-bottom-btn {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 40;
+    }
+
+    .scroll-bottom-btn.show {
+      display: flex;
     }
 
     .context-menu {
       position: fixed;
       display: none;
       flex-direction: column;
-      background-color: #1f2430;
-      border: 1px solid #343c4e;
-      border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
       z-index: 1000;
-      min-width: 140px;
+      min-width: 136px;
       overflow: hidden;
     }
 
@@ -354,37 +546,32 @@
     .context-menu button {
       background: transparent;
       border: none;
-      color: #f3f4f6;
-      padding: 11px 14px;
+      color: var(--text-main);
+      padding: 10px 14px;
       text-align: right;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
-      border-bottom: 1px solid #2b3242;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .context-menu button:last-child {
       border-bottom: none;
     }
 
-    .context-menu button:hover {
-      background-color: #2a3142;
-    }
-
     .toast {
       position: fixed;
-      bottom: 115px;
+      bottom: 132px;
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      background-color: #1f2937;
+      transform: translateX(-50%) translateY(8px);
+      background-color: #111318;
       color: #ffffff;
-      border: 1px solid #374151;
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 1100;
+      z-index: 1300;
     }
 
     .toast.show {
@@ -393,10 +580,12 @@
     }
 
     .bottom-wrap {
-      background-color: #161922;
-      border-top: 1px solid #262b38;
+      background-color: var(--bg-page);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 12px 12px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
     }
 
     .file-bar {
@@ -404,11 +593,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 12px;
-      background-color: #1b202c;
-      border-bottom: 1px solid #262b38;
-      font-size: 0.82rem;
-      color: #93c5fd;
+      padding: 6px 12px;
+      background-color: var(--bg-elevated);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: var(--text-main);
     }
 
     .file-bar.show {
@@ -423,80 +612,78 @@
     }
 
     .clear-file-btn {
-      background-color: #374151;
-      color: #f9fafb;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.76rem;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    footer {
-      padding: 10px 12px;
+    .capsule-bar {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 6px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
     }
 
-    #attachBtn {
-      background-color: #1e2433;
-      border: 1px solid #30394d;
-      color: #e5e7eb;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.92rem;
-      font-weight: 600;
+    .cap-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cap-btn.mic-active {
+      background-color: #dc2626;
+      color: #ffffff;
     }
 
     #msgInput {
       flex: 1;
       min-width: 0;
-      background-color: #1e222d;
-      border: 1px solid #2f3648;
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 7px 6px;
+      font-size: 0.94rem;
       outline: none;
       user-select: text;
     }
 
-    #msgInput:focus {
-      border-color: #3b82f6;
-    }
-
     #sendBtn {
-      background-color: #2563eb;
+      background-color: var(--accent);
       color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-size: 0.95rem;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    #sendBtn:disabled, #attachBtn:disabled {
-      opacity: 0.6;
+    #sendBtn:disabled, .cap-btn:disabled {
+      opacity: 0.55;
       cursor: not-allowed;
     }
   </style>
 </head>
 <body>
-  <div class="auth-overlay" id="authOverlay">
-    <div class="auth-card">
-      <h2>تسجيل الدخول باسم الحساب</h2>
-      <p>اكتب اسم حسابك أو معرفك (مثل: hshjsi728h) ليخاطبك المساعد بالاسم نفسه ويحفظ سجل محادثاتك.</p>
-      <input id="accountInput" type="text" placeholder="مثال: hshjsi728h" autocomplete="off" />
-      <button id="saveAccountBtn" type="button">دخول إلى الشات</button>
-    </div>
-  </div>
-
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
   <aside class="drawer" id="historyDrawer">
@@ -504,22 +691,108 @@
       <button class="new-chat-btn" id="newChatBtn" type="button">+ محادثة جديدة</button>
       <button class="close-drawer-btn" id="closeDrawerBtn" type="button">✕</button>
     </div>
-    <div class="drawer-title">سجل المحادثات</div>
+
+    <div class="drawer-tools">
+      <button class="drawer-tool-btn" id="toolModeBtn" type="button">
+        <span>الوضع الحالي</span>
+        <span id="drawerModeLabel">متكيّف</span>
+      </button>
+      <button class="drawer-tool-btn" id="toolHelpBtn" type="button">
+        <span>مساعدة ودليل سريع</span>
+        <span>؟</span>
+      </button>
+      <button class="drawer-tool-btn" id="toolAboutBtn" type="button">
+        <span>لمحة عن JIM Aİ</span>
+        <span>i</span>
+      </button>
+    </div>
+
+    <div class="drawer-section-label">سجل المحادثات</div>
     <div class="history-list" id="historyList"></div>
+
+    <div class="drawer-footer">
+      <div class="drawer-account-info" id="drawerAccountLabel">بدون حساب</div>
+      <button class="settings-trigger" id="openSettingsBtn" type="button">⚙ الإعدادات</button>
+    </div>
   </aside>
+
+  <div class="more-menu" id="moreMenu">
+    <button type="button" id="moreRenameBtn">إعادة تسمية المحادثة</button>
+    <button type="button" id="morePinBtn">تثبيت المحادثة</button>
+    <button type="button" id="moreCopyChatBtn">نسخ نص المحادثة</button>
+    <button type="button" id="moreHelpBtn">مساعدة</button>
+    <button type="button" id="moreDeleteChatBtn">حذف المحادثة</button>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>الإعدادات — JIM Aİ</h3>
+        <button class="close-drawer-btn" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+
+      <div class="modal-group">
+        <label for="accountNameInput">إدارة الحساب (الاسم أو المعرف)</label>
+        <input id="accountNameInput" type="text" placeholder="مثال: hshjsi728h" autocomplete="off" dir="ltr" />
+      </div>
+
+      <div class="modal-group">
+        <label for="toneSelect">أسلوب الرد والمزاح</label>
+        <select id="toneSelect">
+          <option value="friendly_on_demand">مسلم لطيف وحباب (يمزح عند الطلب فقط)</option>
+          <option value="warm_calm">مسلم لطيف وهادئ وعملي</option>
+          <option value="playful_light">مسلم لطيف وحباب وعفوي بخفة</option>
+        </select>
+      </div>
+
+      <div class="modal-group">
+        <label for="themeSelect">المظهر</label>
+        <select id="themeSelect">
+          <option value="light">أبيض أنيق (الافتراضي)</option>
+          <option value="soft">رمادي فاتح مريح</option>
+        </select>
+      </div>
+
+      <button class="primary-btn" id="saveSettingsBtn" type="button">حفظ الإعدادات</button>
+
+      <div class="modal-group">
+        <label>البيانات والمحادثات</label>
+        <button class="danger-btn" id="clearAllSessionsBtn" type="button">مسح كامل سجل المحادثات</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="infoModalTitle">معلومات</h3>
+        <button class="close-drawer-btn" id="closeInfoModalBtn" type="button">✕</button>
+      </div>
+      <div id="infoModalBody" style="font-size:0.88rem;line-height:1.65;color:var(--text-main);white-space:pre-line;"></div>
+    </div>
+  </div>
 
   <header>
     <div class="header-right">
-      <button class="icon-btn" id="openDrawerBtn" type="button" title="سجل المحادثات">☰</button>
-      <div class="brand">NSKAIChat</div>
-      <button class="account-btn" id="accountBtn" type="button" title="تغيير الحساب">الحساب</button>
+      <button class="icon-btn" id="openDrawerBtn" type="button" title="القائمة">☰</button>
+      <div class="brand">JIM Aİ</div>
+      <select class="mode-select" id="modeSelect" title="اختيار الوضع">
+        <option value="adaptive">المُتكيّف</option>
+        <option value="fast">سريع</option>
+        <option value="deep">تحليل</option>
+      </select>
     </div>
+
     <div class="header-left">
-      <div class="status" id="statusText">جاهز</div>
+      <button class="account-pill" id="headerAccountBtn" type="button" title="الحساب">الحساب</button>
+      <button class="icon-btn" id="moreBtn" type="button" title="خيارات المحادثة">⋮</button>
+      <span class="status-dot" id="statusDot" title="جاهز"></span>
     </div>
   </header>
 
   <main id="chatBox"></main>
+
+  <button class="scroll-bottom-btn" id="scrollBottomBtn" type="button" title="النزول للأسفل">↓</button>
 
   <div class="context-menu" id="contextMenu">
     <button type="button" id="menuCopyBtn">نسخ</button>
@@ -533,17 +806,20 @@
       <span class="file-name" id="fileNameLabel"></span>
       <button class="clear-file-btn" id="clearFileBtn" type="button">إزالة</button>
     </div>
-    <footer>
+
+    <div class="capsule-bar">
       <input id="fileInput" type="file" accept="image/*,application/pdf,.pdf" style="display:none" />
-      <button id="attachBtn" type="button" title="إرفاق صورة أو PDF">ملف</button>
-      <input id="msgInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+      <button class="cap-btn" id="attachBtn" type="button" title="إرفاق صورة أو PDF">+</button>
+      <input id="msgInput" type="text" placeholder="اسأل JIM Aİ..." autocomplete="off" />
+      <button class="cap-btn" id="voiceBtn" type="button" title="تحويل الصوت إلى كتابة">🎤</button>
       <button id="sendBtn" type="button">إرسال</button>
-    </footer>
+    </div>
   </div>
     <script>
     const WORKER_URL = "https://nsk-ai-api-4b72.nawarkakhi15.workers.dev";
-    const ACCOUNT_STORAGE_KEY = "nsk_chat_account_name";
-    const SESSIONS_PREFIX = "nsk_chat_sessions_v1_";
+    const ACCOUNT_KEY = "jim_ai_account_v1";
+    const SETTINGS_KEY = "jim_ai_settings_v1";
+    const SESSIONS_PREFIX = "jim_ai_sessions_v1_";
     const MAX_FILE_BYTES = 6 * 1024 * 1024;
     const MAX_CONTEXT_MESSAGES = 10;
 
@@ -551,66 +827,196 @@
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
     const attachBtn = document.getElementById("attachBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
     const fileInput = document.getElementById("fileInput");
     const fileBar = document.getElementById("fileBar");
     const fileNameLabel = document.getElementById("fileNameLabel");
     const clearFileBtn = document.getElementById("clearFileBtn");
-    const statusText = document.getElementById("statusText");
+    const statusDot = document.getElementById("statusDot");
+    const scrollBottomBtn = document.getElementById("scrollBottomBtn");
     const contextMenu = document.getElementById("contextMenu");
     const menuCopyBtn = document.getElementById("menuCopyBtn");
     const menuEditBtn = document.getElementById("menuEditBtn");
     const toastBox = document.getElementById("toastBox");
-    const authOverlay = document.getElementById("authOverlay");
-    const accountInput = document.getElementById("accountInput");
-    const saveAccountBtn = document.getElementById("saveAccountBtn");
-    const accountBtn = document.getElementById("accountBtn");
+
     const openDrawerBtn = document.getElementById("openDrawerBtn");
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const historyDrawer = document.getElementById("historyDrawer");
     const newChatBtn = document.getElementById("newChatBtn");
     const historyList = document.getElementById("historyList");
+    const drawerAccountLabel = document.getElementById("drawerAccountLabel");
+    const headerAccountBtn = document.getElementById("headerAccountBtn");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const drawerModeLabel = document.getElementById("drawerModeLabel");
+    const toolModeBtn = document.getElementById("toolModeBtn");
+    const toolHelpBtn = document.getElementById("toolHelpBtn");
+    const toolAboutBtn = document.getElementById("toolAboutBtn");
 
-    let currentAccount = (localStorage.getItem(ACCOUNT_STORAGE_KEY) || "").trim();
+    const modeSelect = document.getElementById("modeSelect");
+    const moreBtn = document.getElementById("moreBtn");
+    const moreMenu = document.getElementById("moreMenu");
+    const moreRenameBtn = document.getElementById("moreRenameBtn");
+    const morePinBtn = document.getElementById("morePinBtn");
+    const moreCopyChatBtn = document.getElementById("moreCopyChatBtn");
+    const moreHelpBtn = document.getElementById("moreHelpBtn");
+    const moreDeleteChatBtn = document.getElementById("moreDeleteChatBtn");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const accountNameInput = document.getElementById("accountNameInput");
+    const toneSelect = document.getElementById("toneSelect");
+    const themeSelect = document.getElementById("themeSelect");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const clearAllSessionsBtn = document.getElementById("clearAllSessionsBtn");
+
+    const infoModal = document.getElementById("infoModal");
+    const closeInfoModalBtn = document.getElementById("closeInfoModalBtn");
+    const infoModalTitle = document.getElementById("infoModalTitle");
+    const infoModalBody = document.getElementById("infoModalBody");
+
+    let currentAccount = (localStorage.getItem(ACCOUNT_KEY) || "").trim();
+    let appSettings = loadSettings();
     let sessions = [];
     let activeSessionId = null;
     let attachedFile = null;
     let selectedMsgEl = null;
     let longPressTimer = null;
 
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          mode: parsed.mode || "adaptive",
+          tone: parsed.tone || "friendly_on_demand",
+          theme: parsed.theme || "light"
+        };
+      } catch (_) {
+        return { mode: "adaptive", tone: "friendly_on_demand", theme: "light" };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+      } catch (_) {}
+    }
+
+    function applyTheme() {
+      if (appSettings.theme === "soft") {
+        document.documentElement.style.setProperty("--bg-page", "#f8fafc");
+        document.documentElement.style.setProperty("--bg-elevated", "#e2e8f0");
+      } else {
+        document.documentElement.style.setProperty("--bg-page", "#ffffff");
+        document.documentElement.style.setProperty("--bg-elevated", "#f1f5f9");
+      }
+      themeSelect.value = appSettings.theme;
+      toneSelect.value = appSettings.tone;
+      modeSelect.value = appSettings.mode;
+
+      const modeNames = {
+        adaptive: "متكيّف",
+        fast: "سريع",
+        deep: "تحليل"
+      };
+      drawerModeLabel.innerText = modeNames[appSettings.mode] || "متكيّف";
+    }
+
+    function setStatus(state, titleText) {
+      statusDot.classList.remove("busy", "error");
+      if (state === "busy") statusDot.classList.add("busy");
+      if (state === "error") statusDot.classList.add("error");
+      statusDot.title = titleText || "جاهز";
+    }
+
+    function showToast(text) {
+      toastBox.innerText = text;
+      toastBox.classList.add("show");
+      setTimeout(() => {
+        toastBox.classList.remove("show");
+      }, 1400);
+    }
+
+    function openInfoModal(title, bodyText) {
+      infoModalTitle.innerText = title;
+      infoModalBody.innerText = bodyText;
+      infoModal.classList.add("show");
+    }
+
+    closeInfoModalBtn.addEventListener("click", () => {
+      infoModal.classList.remove("show");
+    });
+
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.remove("show");
+    });
+
+    function openSettings() {
+      closeMoreMenu();
+      accountNameInput.value = currentAccount;
+      toneSelect.value = appSettings.tone;
+      themeSelect.value = appSettings.theme;
+      settingsModal.classList.add("show");
+    }
+
+    function closeSettings() {
+      settingsModal.classList.remove("show");
+    }
+
+    openSettingsBtn.addEventListener("click", openSettings);
+    headerAccountBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettings();
+    });
+
+    saveSettingsBtn.addEventListener("click", () => {
+      const newAcc = accountNameInput.value.trim();
+      appSettings.tone = toneSelect.value;
+      appSettings.theme = themeSelect.value;
+      saveSettings();
+      applyTheme();
+
+      if (newAcc !== currentAccount) {
+        currentAccount = newAcc;
+        localStorage.setItem(ACCOUNT_KEY, currentAccount);
+        syncAccountLabels();
+        loadAccountSessions();
+      } else {
+        syncAccountLabels();
+      }
+
+      closeSettings();
+      showToast("تم حفظ الإعدادات");
+    });
+
+    function syncAccountLabels() {
+      const label = currentAccount || "بدون حساب";
+      headerAccountBtn.innerText = currentAccount || "الحساب";
+      drawerAccountLabel.innerText = label;
+    }
+
     function getSessionsKey() {
       return `${SESSIONS_PREFIX}${encodeURIComponent(currentAccount || "guest")}`;
     }
 
     function createWelcomeMessage() {
-      const greeting = currentAccount
-        ? `يا هلا ${currentAccount}! شو أخبارك وأيامك؟ احكيلي شو ع بالك اليوم.`
-        : "أهلاً بك! اضغط مطولاً على أي رسالة للنسخ أو التعديل.";
-      return {
-        sender: "bot",
-        text: greeting,
-        fileLabel: ""
-      };
+      const greet = currentAccount
+        ? `السلام عليكم ورحمة الله، أهلاً بك ${currentAccount}! كيفك؟ طمنّي عنك، شو بتحب نعمل اليوم؟`
+        : "السلام عليكم ورحمة الله، أهلاً بك في JIM Aİ! كيفك؟ تفضل احكيلي شو ببالك.";
+      return { sender: "bot", text: greet, fileLabel: "" };
     }
 
     function saveSessions() {
-      if (!currentAccount) return;
       try {
         localStorage.setItem(getSessionsKey(), JSON.stringify(sessions));
       } catch (_) {
-        showToast("تعذر حفظ كامل السجل (امتلاء التخزين)");
+        showToast("تعذر حفظ كامل السجل");
       }
     }
 
     function loadAccountSessions() {
-      if (!currentAccount) {
-        sessions = [];
-        activeSessionId = null;
-        renderMessages([]);
-        renderHistoryList();
-        return;
-      }
-
       try {
         const raw = localStorage.getItem(getSessionsKey());
         const parsed = raw ? JSON.parse(raw) : [];
@@ -620,21 +1026,32 @@
       }
 
       if (!sessions.length) {
-        const firstSession = {
-          id: `chat_${Date.now()}`,
+        const first = {
+          id: `s_${Date.now()}`,
           title: "محادثة جديدة",
+          pinned: false,
           updatedAt: Date.now(),
           messages: [createWelcomeMessage()]
         };
-        sessions = [firstSession];
-        activeSessionId = firstSession.id;
+        sessions = [first];
+        activeSessionId = first.id;
         saveSessions();
       } else {
         activeSessionId = sessions[0].id;
       }
 
+      sortSessions();
       renderHistoryList();
       renderCurrentSession();
+    }
+
+    function sortSessions() {
+      sessions.sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+          return a.pinned ? -1 : 1;
+        }
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
     }
 
     function getActiveSession() {
@@ -642,6 +1059,7 @@
     }
 
     function openDrawer() {
+      closeMoreMenu();
       renderHistoryList();
       historyDrawer.classList.add("open");
       drawerBackdrop.classList.add("show");
@@ -657,18 +1075,16 @@
     drawerBackdrop.addEventListener("click", closeDrawer);
 
     function startNewChat() {
-      if (!currentAccount) {
-        syncAccountUI();
-        return;
-      }
-      const newSession = {
-        id: `chat_${Date.now()}`,
+      const fresh = {
+        id: `s_${Date.now()}`,
         title: "محادثة جديدة",
+        pinned: false,
         updatedAt: Date.now(),
         messages: [createWelcomeMessage()]
       };
-      sessions.unshift(newSession);
-      activeSessionId = newSession.id;
+      sessions.unshift(fresh);
+      sortSessions();
+      activeSessionId = fresh.id;
       saveSessions();
       renderHistoryList();
       renderCurrentSession();
@@ -678,26 +1094,27 @@
 
     newChatBtn.addEventListener("click", startNewChat);
 
-    function selectSession(sessionId) {
-      if (!sessions.some((s) => s.id === sessionId)) return;
-      activeSessionId = sessionId;
+    function selectSession(id) {
+      if (!sessions.some((s) => s.id === id)) return;
+      activeSessionId = id;
       renderHistoryList();
       renderCurrentSession();
       closeDrawer();
     }
 
-    function deleteSession(sessionId) {
-      sessions = sessions.filter((s) => s.id !== sessionId);
+    function deleteSessionById(id) {
+      sessions = sessions.filter((s) => s.id !== id);
       if (!sessions.length) {
         const fallback = {
-          id: `chat_${Date.now()}`,
+          id: `s_${Date.now()}`,
           title: "محادثة جديدة",
+          pinned: false,
           updatedAt: Date.now(),
           messages: [createWelcomeMessage()]
         };
         sessions = [fallback];
         activeSessionId = fallback.id;
-      } else if (activeSessionId === sessionId) {
+      } else if (activeSessionId === id) {
         activeSessionId = sessions[0].id;
       }
       saveSessions();
@@ -706,75 +1123,160 @@
       showToast("تم حذف المحادثة");
     }
 
+    clearAllSessionsBtn.addEventListener("click", () => {
+      sessions = [];
+      saveSessions();
+      loadAccountSessions();
+      closeSettings();
+      closeDrawer();
+      showToast("تم مسح كامل السجل");
+    });
+
     function renderHistoryList() {
       historyList.innerHTML = "";
       if (!sessions.length) {
         const empty = document.createElement("div");
-        empty.className = "empty-history";
+        empty.style.cssText = "padding:16px;text-align:center;font-size:0.84rem;color:var(--text-muted);";
         empty.innerText = "لا توجد محادثات محفوظة بعد.";
         historyList.appendChild(empty);
         return;
       }
 
-      sessions.forEach((session) => {
-        const item = document.createElement("div");
-        item.className = `history-item ${session.id === activeSessionId ? "active" : ""}`;
-        item.addEventListener("click", () => selectSession(session.id));
+      sessions.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = `history-item ${s.id === activeSessionId ? "active" : ""}`;
+        row.addEventListener("click", () => selectSession(s.id));
 
-        const titleEl = document.createElement("div");
-        titleEl.className = "history-item-title";
-        titleEl.innerText = session.title || "محادثة جديدة";
+        const title = document.createElement("div");
+        title.className = "history-item-title";
+        title.innerText = `${s.pinned ? "📌 " : ""}${s.title || "محادثة جديدة"}`;
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
 
         const delBtn = document.createElement("button");
-        delBtn.className = "delete-chat-btn";
         delBtn.type = "button";
+        delBtn.className = "mini-act-btn del";
         delBtn.innerText = "حذف";
         delBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          deleteSession(session.id);
+          deleteSessionById(s.id);
         });
 
-        item.appendChild(titleEl);
-        item.appendChild(delBtn);
-        historyList.appendChild(item);
+        actions.appendChild(delBtn);
+        row.appendChild(title);
+        row.appendChild(actions);
+        historyList.appendChild(row);
       });
     }
 
-    function syncAccountUI() {
-      if (currentAccount) {
-        accountBtn.innerText = currentAccount;
-        authOverlay.classList.add("hidden");
-      } else {
-        accountBtn.innerText = "تسجيل حساب";
-        authOverlay.classList.remove("hidden");
-        setTimeout(() => accountInput.focus(), 50);
-      }
+    function openMoreMenu() {
+      hideContextMenu();
+      const active = getActiveSession();
+      morePinBtn.innerText = active && active.pinned ? "إلغاء تثبيت المحادثة" : "تثبيت المحادثة";
+      moreMenu.classList.toggle("show");
     }
 
-    function saveAccountName() {
-      const val = accountInput.value.trim();
-      if (!val) {
-        accountInput.focus();
-        return;
-      }
-      currentAccount = val;
-      localStorage.setItem(ACCOUNT_STORAGE_KEY, currentAccount);
-      syncAccountUI();
-      loadAccountSessions();
+    function closeMoreMenu() {
+      moreMenu.classList.remove("show");
     }
 
-    saveAccountBtn.addEventListener("click", saveAccountName);
-    accountInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        saveAccountName();
+    moreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openMoreMenu();
+    });
+
+    moreRenameBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      const active = getActiveSession();
+      if (!active) return;
+      const nextTitle = prompt("اكتب اسماً جديداً للمحادثة:", active.title || "محادثة جديدة");
+      if (nextTitle && nextTitle.trim()) {
+        active.title = nextTitle.trim().slice(0, 40);
+        active.updatedAt = Date.now();
+        saveSessions();
+        renderHistoryList();
+        showToast("تم تحديث اسم المحادثة");
       }
     });
 
-    accountBtn.addEventListener("click", () => {
-      accountInput.value = currentAccount;
-      authOverlay.classList.remove("hidden");
-      setTimeout(() => accountInput.focus(), 50);
+    morePinBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      const active = getActiveSession();
+      if (!active) return;
+      active.pinned = !active.pinned;
+      sortSessions();
+      saveSessions();
+      renderHistoryList();
+      showToast(active.pinned ? "تم تثبيت المحادثة" : "تم إلغاء التثبيت");
+    });
+
+    moreCopyChatBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      const active = getActiveSession();
+      if (!active || !active.messages.length) return;
+      const fullText = active.messages
+        .map((m) => `${m.sender === "user" ? "أنت" : "JIM Aİ"}: ${m.text || m.fileLabel || ""}`)
+        .join("\n\n");
+      navigator.clipboard.writeText(fullText).then(() => showToast("تم نسخ المحادثة"));
+    });
+
+    moreHelpBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      openInfoModal(
+        "مساعدة سريعة",
+        "• زر (+) لإرفاق صورة أو ملف PDF.\n• زر (🎤) لتحويل صوتك إلى كتابة.\n• زر (↓) للنزول السريع لآخر رسالة.\n• اضغط مطولاً على أي رسالة للنسخ أو التعديل.\n• من الإعدادات يمكنك تعديل الحساب وأسلوب الرد والمظهر."
+      );
+    });
+
+    moreDeleteChatBtn.addEventListener("click", () => {
+      closeMoreMenu();
+      const active = getActiveSession();
+      if (active) deleteSessionById(active.id);
+    });
+
+    toolModeBtn.addEventListener("click", () => {
+      closeDrawer();
+      const order = ["adaptive", "fast", "deep"];
+      const idx = order.indexOf(appSettings.mode);
+      appSettings.mode = order[(idx + 1) % order.length];
+      saveSettings();
+      applyTheme();
+      showToast(`تم تغيير الوضع إلى: ${drawerModeLabel.innerText}`);
+    });
+
+    toolHelpBtn.addEventListener("click", () => {
+      closeDrawer();
+      moreHelpBtn.click();
+    });
+
+    toolAboutBtn.addEventListener("click", () => {
+      closeDrawer();
+      openInfoModal(
+        "لمحة عن JIM Aİ",
+        "مساعد ورفيق ذكي مسلم ولطيف وحباب يعمل بواجهة ويب مخصصة وقابلة للتغليف كتطبيق أندرويد APK، مع دعم المحادثات، الملفات والصور، والإدخال الصوتي."
+      );
+    });
+
+    modeSelect.addEventListener("change", () => {
+      appSettings.mode = modeSelect.value;
+      saveSettings();
+      applyTheme();
+      showToast(`الوضع: ${drawerModeLabel.innerText}`);
+    });
+          function updateScrollButton() {
+      const distanceFromBottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+      if (distanceFromBottom > 140) {
+        scrollBottomBtn.classList.add("show");
+      } else {
+        scrollBottomBtn.classList.remove("show");
+      }
+    }
+
+    chatBox.addEventListener("scroll", updateScrollButton);
+
+    scrollBottomBtn.addEventListener("click", () => {
+      chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
     });
 
     function clearAttachment() {
@@ -784,10 +1286,7 @@
       fileBar.classList.remove("show");
     }
 
-    attachBtn.addEventListener("click", () => {
-      fileInput.click();
-    });
-
+    attachBtn.addEventListener("click", () => fileInput.click());
     clearFileBtn.addEventListener("click", clearAttachment);
 
     fileInput.addEventListener("change", () => {
@@ -815,13 +1314,56 @@
       reader.readAsDataURL(file);
     });
 
-    function showToast(text) {
-      toastBox.innerText = text;
-      toastBox.classList.add("show");
-      setTimeout(() => {
-        toastBox.classList.remove("show");
-      }, 1300);
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecognizing = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "ar";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecognizing = true;
+        voiceBtn.classList.add("mic-active");
+        showToast("تحدث الآن...");
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        msgInput.value = transcript.trim();
+        msgInput.focus();
+      };
+
+      recognition.onerror = () => {
+        showToast("تعذر التقاط الصوت، تحقق من الإذن");
+      };
+
+      recognition.onend = () => {
+        isRecognizing = false;
+        voiceBtn.classList.remove("mic-active");
+      };
     }
+
+    voiceBtn.addEventListener("click", () => {
+      if (!recognition) {
+        showToast("الكتابة الصوتية غير مدعومة في هذا المتصفح");
+        return;
+      }
+      if (isRecognizing) {
+        recognition.stop();
+      } else {
+        try {
+          recognition.start();
+        } catch (_) {
+          recognition.stop();
+        }
+      }
+    });
 
     function hideContextMenu() {
       contextMenu.classList.remove("show");
@@ -833,8 +1375,8 @@
       const isUser = msgEl.dataset.sender === "user";
       menuEditBtn.style.display = isUser ? "block" : "none";
 
-      const menuWidth = 140;
-      const menuHeight = isUser ? 84 : 46;
+      const menuWidth = 136;
+      const menuHeight = isUser ? 82 : 44;
       const x = Math.min(Math.max(10, clientX), window.innerWidth - menuWidth - 10);
       const y = Math.min(Math.max(10, clientY - 10), window.innerHeight - menuHeight - 10);
 
@@ -848,15 +1390,11 @@
         const touch = e.touches ? e.touches[0] : e;
         const x = touch.clientX;
         const y = touch.clientY;
-
         longPressTimer = setTimeout(() => {
           openContextMenu(msgEl, x, y);
         }, 450);
       };
-
-      const cancelPress = () => {
-        clearTimeout(longPressTimer);
-      };
+      const cancelPress = () => clearTimeout(longPressTimer);
 
       msgEl.addEventListener("touchstart", startPress, { passive: true });
       msgEl.addEventListener("touchend", cancelPress);
@@ -866,13 +1404,12 @@
         openContextMenu(msgEl, e.clientX, e.clientY);
       });
     }
-          menuCopyBtn.addEventListener("click", () => {
+
+    menuCopyBtn.addEventListener("click", () => {
       if (!selectedMsgEl) return;
       const bodyEl = selectedMsgEl.querySelector(".msg-body");
       const text = (bodyEl ? bodyEl.innerText : selectedMsgEl.innerText).trim();
-      navigator.clipboard.writeText(text).then(() => {
-        showToast("تم نسخ الرسالة");
-      });
+      navigator.clipboard.writeText(text).then(() => showToast("تم النسخ"));
       hideContextMenu();
     });
 
@@ -886,6 +1423,9 @@
     });
 
     document.addEventListener("click", (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreBtn) {
+        closeMoreMenu();
+      }
       if (!contextMenu.contains(e.target) && !e.target.closest(".msg")) {
         hideContextMenu();
       }
@@ -915,10 +1455,10 @@
     function renderMessages(messages) {
       chatBox.innerHTML = "";
       messages.forEach((m) => {
-        const el = createMessageElement(m.text, m.sender, m.fileLabel || "");
-        chatBox.appendChild(el);
+        chatBox.appendChild(createMessageElement(m.text, m.sender, m.fileLabel || ""));
       });
       chatBox.scrollTop = chatBox.scrollHeight;
+      updateScrollButton();
     }
 
     function renderCurrentSession() {
@@ -926,19 +1466,42 @@
       renderMessages(session ? session.messages : []);
     }
 
-    function buildConversationContext(session, currentUserText) {
-      if (!session || !Array.isArray(session.messages)) return currentUserText;
-      const recent = session.messages
-        .filter((m) => m.text && m.text.trim() && m.text !== "جاري الاتصال بالمساعد...")
+    function getToneInstruction() {
+      if (appSettings.tone === "warm_calm") {
+        return "أسلوب الرد: رفيق مسلم لطيف وحباب وهادئ وعملي، يلتزم بآداب الإسلام والذوق العالي، ولا يمزح إلا إذا طُلب منه.";
+      }
+      if (appSettings.tone === "playful_light") {
+        return "أسلوب الرد: رفيق مسلم لطيف وحباب وعفوي بخفة، يلتزم بالأدب والاحترام والذوق الإسلامي دون تجاوز.";
+      }
+      return "أسلوب الرد: رفيق مسلم لطيف وحباب وودود ومريح، يلتزم بآداب الحديث والاحترام الإسلامي، لا يكثر من المزاح من تلقاء نفسه، ويمزح فقط إذا طلب المستخدم أن تمزح أو بادر هو بالمزاح.";
+    }
+
+    function getModeInstruction() {
+      if (appSettings.mode === "fast") {
+        return "الوضع: سريع — قدّم إجابة مختصرة ومباشرة دون إطالة.";
+      }
+      if (appSettings.mode === "deep") {
+        return "الوضع: تحليل — اشرح الفكرة بوضوح وتنظيم وتفصيل مفيد.";
+      }
+      return "الوضع: متكيّف — تكيّف مع طبيعة السؤال وخفّته أو عمقه.";
+    }
+
+    function buildPromptWithContext(session, currentText) {
+      const recent = (session?.messages || [])
+        .filter((m) => m.text && m.text.trim() && m.text !== "جاري التفكير...")
         .slice(-MAX_CONTEXT_MESSAGES);
 
-      if (!recent.length) return currentUserText;
-
       const transcript = recent
-        .map((m) => `${m.sender === "user" ? "المستخدم" : "المساعد"}: ${m.text}`)
+        .map((m) => `${m.sender === "user" ? "المستخدم" : "JIM Aİ"}: ${m.text}`)
         .join("\n");
 
-      return `سياق المحادثة السابقة (للتذكر فقط):\n${transcript}\n\nالرسالة الحالية:\n${currentUserText || "(أرفق ملفاً)"}`;
+      const styleHeader = `[تعليمات الشخصية والأسلوب والوضع]\nأنت رفيق مسلم مؤدب ومحترم ولطيف وحباب، تلتزم بآداب الحديث الإسلامية ولا تقول كلاماً غير لائق.\n${getToneInstruction()}\n${getModeInstruction()}\nطابق لغة المستخدم (عامية أو فصحى).`;
+
+      if (!transcript) {
+        return `${styleHeader}\n\nالرسالة الحالية:\n${currentText || "(أرفق ملفاً)"}`;
+      }
+
+      return `${styleHeader}\n\nسياق المحادثة السابقة:\n${transcript}\n\nالرسالة الحالية:\n${currentText || "(أرفق ملفاً)"}`;
     }
 
     async function sendMessageToAI(userMessage, fileObj, session) {
@@ -946,21 +1509,19 @@
       const timeoutId = setTimeout(() => controller.abort(), 30000);
 
       try {
-        const promptWithHistory = buildConversationContext(session, userMessage);
+        const finalPrompt = buildPromptWithContext(session, userMessage);
         const payload = {
-          message: promptWithHistory,
-          prompt: promptWithHistory,
-          userName: currentAccount
+          message: finalPrompt,
+          prompt: finalPrompt,
+          userName: currentAccount,
+          mode: appSettings.mode,
+          tone: appSettings.tone
         };
-        if (fileObj) {
-          payload.file = fileObj;
-        }
+        if (fileObj) payload.file = fileObj;
 
         const response = await fetch(WORKER_URL, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify(payload)
         });
@@ -998,10 +1559,8 @@
 
     async function handleSend() {
       hideContextMenu();
-      if (!currentAccount) {
-        syncAccountUI();
-        return;
-      }
+      closeMoreMenu();
+
       const session = getActiveSession();
       if (!session) return;
 
@@ -1010,29 +1569,27 @@
       if (!text && !fileToSend) return;
 
       const fileLabel = fileToSend ? `📎 ${fileToSend.name}` : "";
-      const userMsgObj = { sender: "user", text, fileLabel };
-      session.messages.push(userMsgObj);
+      session.messages.push({ sender: "user", text, fileLabel });
 
       if (session.title === "محادثة جديدة") {
-        const cleanTitle = (text || fileToSend?.name || "محادثة جديدة").slice(0, 32);
-        session.title = cleanTitle;
+        session.title = (text || fileToSend?.name || "محادثة جديدة").slice(0, 34);
       }
       session.updatedAt = Date.now();
+      sortSessions();
       saveSessions();
       renderHistoryList();
 
-      const userEl = createMessageElement(text, "user", fileLabel);
-      chatBox.appendChild(userEl);
+      chatBox.appendChild(createMessageElement(text, "user", fileLabel));
 
       msgInput.value = "";
       clearAttachment();
       msgInput.disabled = true;
       attachBtn.disabled = true;
+      voiceBtn.disabled = true;
       sendBtn.disabled = true;
-      statusText.style.color = "#34d399";
-      statusText.innerText = "جاري التفكير...";
+      setStatus("busy", "جاري التفكير...");
 
-      const loadingEl = createMessageElement("جاري الاتصال بالمساعد...", "bot", "");
+      const loadingEl = createMessageElement("جاري التفكير...", "bot", "");
       chatBox.appendChild(loadingEl);
       chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -1044,12 +1601,10 @@
         session.messages.push({ sender: "bot", text: reply, fileLabel: "" });
         session.updatedAt = Date.now();
         saveSessions();
-
-        statusText.style.color = "#34d399";
-        statusText.innerText = "جاهز";
+        setStatus("جاهز", "جاهز");
       } catch (err) {
         const msg = err.message === "Failed to fetch"
-          ? "تعذر الوصول للـ Worker. تحقق من الرابط أو إعدادات CORS في Cloudflare."
+          ? "تعذر الوصول للخادم. تحقق من الاتصال أو إعدادات CORS."
           : (err.message || "تعذر الاتصال بالمساعد");
         const bodyEl = loadingEl.querySelector(".msg-body");
         if (bodyEl) bodyEl.innerText = msg;
@@ -1057,19 +1612,20 @@
         session.messages.push({ sender: "bot", text: msg, fileLabel: "" });
         session.updatedAt = Date.now();
         saveSessions();
-
-        statusText.style.color = "#f87171";
-        statusText.innerText = "خطأ في الاتصال";
+        setStatus("error", "خطأ في الاتصال");
       } finally {
         msgInput.disabled = false;
         attachBtn.disabled = false;
+        voiceBtn.disabled = false;
         sendBtn.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
+        updateScrollButton();
         msgInput.focus();
       }
     }
 
-    syncAccountUI();
+    applyTheme();
+    syncAccountLabels();
     loadAccountSessions();
 
     sendBtn.addEventListener("click", handleSend);
