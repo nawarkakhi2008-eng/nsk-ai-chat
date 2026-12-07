@@ -10,6 +10,7 @@
       margin: 0;
       padding: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -18,12 +19,13 @@
       height: 100dvh;
       display: flex;
       flex-direction: column;
+      user-select: none;
     }
 
     header {
       background-color: #161922;
       border-bottom: 1px solid #262b38;
-      padding: 14px 16px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -50,13 +52,19 @@
     }
 
     .msg {
-      max-width: 86%;
+      max-width: 85%;
       padding: 12px 14px;
       border-radius: 14px;
       line-height: 1.55;
       font-size: 0.96rem;
       white-space: pre-wrap;
       word-break: break-word;
+      position: relative;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .msg:active {
+      transform: scale(0.985);
     }
 
     .msg.bot {
@@ -64,35 +72,78 @@
       background-color: #1e222d;
       border: 1px solid #2c3242;
       color: #f3f4f6;
+      border-bottom-left-radius: 4px;
     }
 
     .msg.user {
       align-self: flex-end;
       background-color: #2563eb;
       color: #ffffff;
+      border-bottom-right-radius: 4px;
     }
 
-    .copy-btn {
-      margin-top: 8px;
-      background-color: #2c3242;
-      color: #e5e7eb;
+    /* قائمة الضغط المطول */
+    .context-menu {
+      position: fixed;
+      z-index: 999;
+      background-color: #1d2230;
+      border: 1px solid #343c52;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      min-width: 135px;
+    }
+
+    .context-menu.show {
+      display: flex;
+    }
+
+    .context-menu button {
+      background: transparent;
       border: none;
+      color: #f3f4f6;
+      padding: 9px 12px;
+      text-align: right;
+      font-size: 0.9rem;
       border-radius: 8px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
       cursor: pointer;
-      display: inline-block;
     }
 
-    .copy-btn:hover {
-      background-color: #3b4358;
+    .context-menu button:hover {
+      background-color: #2c354b;
     }
 
+    /* تنبيه صغير عند النسخ */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1f2937;
+      color: #ffffff;
+      border: 1px solid #374151;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* شريط الإدخال: حقل الكتابة على اليسار وزر الإرسال على اليمين */
     footer {
       background-color: #161922;
       border-top: 1px solid #262b38;
       padding: 10px 12px;
       display: flex;
+      flex-direction: row;
       gap: 8px;
       align-items: center;
     }
@@ -106,6 +157,7 @@
       padding: 11px 12px;
       font-size: 0.95rem;
       outline: none;
+      user-select: text;
     }
 
     #msgInput:focus {
@@ -121,6 +173,7 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     #sendBtn:disabled {
@@ -131,20 +184,24 @@
 </head>
 <body>
   <header>
-    <div class="status" id="statusText">جاهز للتجربة</div>
     <div class="brand">NSKAIChat</div>
+    <div class="status" id="statusText">جاهز للتجربة</div>
   </header>
 
   <main id="chatBox">
-    <div class="msg bot">
-      <div>أهلاً بك! اكتب رسالتك بالأسفل للتحدث مع المساعد الذكي.</div>
-      <button class="copy-btn" type="button" onclick="copyText(this)">نسخ</button>
-    </div>
+    <div class="msg bot" data-sender="bot">أهلاً بك! اضغط مطولاً على أي رسالة للنسخ أو التعديل.</div>
   </main>
 
+  <div class="context-menu" id="contextMenu">
+    <button type="button" id="menuCopyBtn">نسخ</button>
+    <button type="button" id="menuEditBtn">تعديل</button>
+  </div>
+
+  <div class="toast" id="toastBox">تم النسخ</div>
+
   <footer>
-    <button id="sendBtn" type="button">إرسال</button>
     <input id="msgInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+    <button id="sendBtn" type="button">إرسال</button>
   </footer>
 
   <script>
@@ -154,42 +211,98 @@
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
     const statusText = document.getElementById("statusText");
+    const contextMenu = document.getElementById("contextMenu");
+    const menuCopyBtn = document.getElementById("menuCopyBtn");
+    const menuEditBtn = document.getElementById("menuEditBtn");
+    const toastBox = document.getElementById("toastBox");
 
-    function copyText(btn) {
-      const parentMsg = btn.parentElement;
-      const textDiv = parentMsg.querySelector("div");
-      if (!textDiv) return;
-      navigator.clipboard.writeText(textDiv.innerText).then(() => {
-        const oldLabel = btn.innerText;
-        btn.innerText = "تم النسخ";
-        setTimeout(() => {
-          btn.innerText = oldLabel;
-        }, 1200);
+    let selectedMsgEl = null;
+    let longPressTimer = null;
+
+    function showToast(text) {
+      toastBox.innerText = text;
+      toastBox.classList.add("show");
+      setTimeout(() => {
+        toastBox.classList.remove("show");
+      }, 1300);
+    }
+
+    function hideContextMenu() {
+      contextMenu.classList.remove("show");
+      selectedMsgEl = null;
+    }
+
+    function openContextMenu(msgEl, clientX, clientY) {
+      selectedMsgEl = msgEl;
+      const isUser = msgEl.dataset.sender === "user";
+      menuEditBtn.style.display = isUser ? "block" : "none";
+
+      const menuWidth = 140;
+      const menuHeight = isUser ? 84 : 46;
+      const x = Math.min(Math.max(10, clientX), window.innerWidth - menuWidth - 10);
+      const y = Math.min(Math.max(10, clientY - 10), window.innerHeight - menuHeight - 10);
+
+      contextMenu.style.left = `${x}px`;
+      contextMenu.style.top = `${y}px`;
+      contextMenu.classList.add("show");
+    }
+
+    function attachLongPress(msgEl) {
+      const startPress = (e) => {
+        const touch = e.touches ? e.touches[0] : e;
+        const x = touch.clientX;
+        const y = touch.clientY;
+
+        longPressTimer = setTimeout(() => {
+          openContextMenu(msgEl, x, y);
+        }, 450);
+      };
+
+      const cancelPress = () => {
+        clearTimeout(longPressTimer);
+      };
+
+      msgEl.addEventListener("touchstart", startPress, { passive: true });
+      msgEl.addEventListener("touchend", cancelPress);
+      msgEl.addEventListener("touchmove", cancelPress);
+      msgEl.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        openContextMenu(msgEl, e.clientX, e.clientY);
       });
     }
 
-    function appendMessage(text, sender) {
-      const wrapper = document.createElement("div");
-      wrapper.className = `msg ${sender}`;
+    menuCopyBtn.addEventListener("click", () => {
+      if (!selectedMsgEl) return;
+      const text = selectedMsgEl.innerText.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("تم نسخ الرسالة");
+      });
+      hideContextMenu();
+    });
 
-      const content = document.createElement("div");
-      content.innerText = text;
-      wrapper.appendChild(content);
+    menuEditBtn.addEventListener("click", () => {
+      if (!selectedMsgEl || selectedMsgEl.dataset.sender !== "user") return;
+      msgInput.value = selectedMsgEl.innerText.trim();
+      msgInput.focus();
+      hideContextMenu();
+      showToast("عدّل رسالتك وأعد الإرسال");
+    });
 
-      if (sender === "bot") {
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "copy-btn";
-        copyBtn.type = "button";
-        copyBtn.innerText = "نسخ";
-        copyBtn.onclick = function () {
-          copyText(copyBtn);
-        };
-        wrapper.appendChild(copyBtn);
+    document.addEventListener("click", (e) => {
+      if (!contextMenu.contains(e.target) && !e.target.closest(".msg")) {
+        hideContextMenu();
       }
+    });
 
-      chatBox.appendChild(wrapper);
+    function appendMessage(text, sender) {
+      const msgEl = document.createElement("div");
+      msgEl.className = `msg ${sender}`;
+      msgEl.dataset.sender = sender;
+      msgEl.innerText = text;
+      attachLongPress(msgEl);
+      chatBox.appendChild(msgEl);
       chatBox.scrollTop = chatBox.scrollHeight;
-      return content;
+      return msgEl;
     }
 
     async function sendMessageToAI(userMessage) {
@@ -204,10 +317,16 @@
         })
       });
 
-      const data = await response.json();
+      const rawText = await response.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        data = { text: rawText };
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || "حدث خطأ أثناء الاتصال بالخادم.");
+        throw new Error(data.error || data.message || `خطأ من الخادم (${response.status})`);
       }
 
       return (
@@ -216,11 +335,13 @@
         data.text ||
         data.output ||
         data.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "تم استلام الرد ولكن بصيغة غير متوقعة."
+        rawText ||
+        "تم استلام الرد."
       );
     }
 
     async function handleSend() {
+      hideContextMenu();
       const text = msgInput.value.trim();
       if (!text) return;
 
@@ -228,28 +349,35 @@
       msgInput.value = "";
       msgInput.disabled = true;
       sendBtn.disabled = true;
+      statusText.style.color = "#34d399";
       statusText.innerText = "جاري التفكير...";
 
-      const loadingContent = appendMessage("جاري الاتصال بالخادم...", "bot");
+      const loadingMsg = appendMessage("جاري الاتصال بالخادم...", "bot");
 
       try {
         const reply = await sendMessageToAI(text);
-        loadingContent.innerText = reply;
+        loadingMsg.innerText = reply;
+        statusText.style.color = "#34d399";
         statusText.innerText = "جاهز للتجربة";
       } catch (err) {
-        loadingContent.innerText = err.message || "تعذر الاتصال بالخادم.";
+        const msg = err.message === "Failed to fetch"
+          ? "تعذر الوصول للـ Worker (تحقق من الرابط أو إعدادات CORS في Cloudflare)."
+          : (err.message || "تعذر الاتصال بالخادم.");
+        loadingMsg.innerText = msg;
+        statusText.style.color = "#f87171";
         statusText.innerText = "خطأ في الاتصال";
       } finally {
         msgInput.disabled = false;
         sendBtn.disabled = false;
-        sendBtn.innerText = "إرسال";
         chatBox.scrollTop = chatBox.scrollHeight;
         msgInput.focus();
       }
     }
 
+    document.querySelectorAll(".msg").forEach(attachLongPress);
+
     sendBtn.addEventListener("click", handleSend);
-    msgInput.addEventListener("keydown", function (e) {
+    msgInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         handleSend();
