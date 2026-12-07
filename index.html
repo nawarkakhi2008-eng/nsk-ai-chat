@@ -25,24 +25,115 @@
     header {
       background-color: #161922;
       border-bottom: 1px solid #262b38;
-      padding: 13px 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .brand {
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: #ffffff;
     }
 
-    .status {
-      font-size: 0.82rem;
-      color: #34d399;
+    .account-btn {
+      background-color: #1e2433;
+      border: 1px solid #30394d;
+      color: #93c5fd;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
     }
 
-    main {
+    .status {
+      font-size: 0.8rem;
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 12, 18, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1200;
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background-color: #161922;
+      border: 1px solid #2b3242;
+      border-radius: 16px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-card h2 {
+      font-size: 1.08rem;
+      color: #ffffff;
+    }
+
+    .auth-card p {
+      font-size: 0.86rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    .auth-card input {
+      width: 100%;
+      background-color: #1e222d;
+      border: 1px solid #323a4d;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+      user-select: text;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .auth-card input:focus {
+      border-color: #3b82f6;
+    }
+
+    .auth-card button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+        main {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
@@ -80,6 +171,17 @@
       background-color: #2563eb;
       color: #ffffff;
       border-bottom-right-radius: 4px;
+    }
+
+    .msg-file-tag {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      direction: ltr;
     }
 
     .context-menu {
@@ -120,7 +222,7 @@
 
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 115px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
       background-color: #1f2937;
@@ -140,17 +242,69 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    footer {
+    .bottom-wrap {
       background-color: #161922;
       border-top: 1px solid #262b38;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background-color: #1b202c;
+      border-bottom: 1px solid #262b38;
+      font-size: 0.82rem;
+      color: #93c5fd;
+    }
+
+    .file-bar.show {
+      display: flex;
+    }
+
+    .file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .clear-file-btn {
+      background-color: #374151;
+      color: #f9fafb;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    footer {
       padding: 10px 12px;
       display: flex;
       gap: 8px;
       align-items: center;
     }
 
+    #attachBtn {
+      background-color: #1e2433;
+      border: 1px solid #30394d;
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     #msgInput {
       flex: 1;
+      min-width: 0;
       background-color: #1e222d;
       border: 1px solid #2f3648;
       color: #ffffff;
@@ -177,15 +331,27 @@
       white-space: nowrap;
     }
 
-    #sendBtn:disabled {
+    #sendBtn:disabled, #attachBtn:disabled {
       opacity: 0.6;
       cursor: not-allowed;
     }
   </style>
 </head>
 <body>
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <h2>تسجيل الدخول باسم الحساب</h2>
+      <p>اكتب اسم حسابك أو معرفك (مثل: hshjsi728h) ليخاطبك المساعد بالاسم نفسه ويتكلم معك بأسلوب رفيق مرح.</p>
+      <input id="accountInput" type="text" placeholder="مثال: hshjsi728h" autocomplete="off" />
+      <button id="saveAccountBtn" type="button">دخول إلى الشات</button>
+    </div>
+  </div>
+
   <header>
-    <div class="brand">NSKAIChat</div>
+    <div class="brand-wrap">
+      <div class="brand">NSKAIChat</div>
+      <button class="account-btn" id="accountBtn" type="button" title="تغيير الحساب">الحساب</button>
+    </div>
     <div class="status" id="statusText">جاهز</div>
   </header>
 
@@ -200,24 +366,120 @@
 
   <div class="toast" id="toastBox">تم النسخ</div>
 
-  <footer>
-    <input id="msgInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
-    <button id="sendBtn" type="button">إرسال</button>
-  </footer>
+  <div class="bottom-wrap">
+    <div class="file-bar" id="fileBar">
+      <span class="file-name" id="fileNameLabel"></span>
+      <button class="clear-file-btn" id="clearFileBtn" type="button">إزالة</button>
+    </div>
+    <footer>
+      <input id="fileInput" type="file" accept="image/*,application/pdf,.pdf" style="display:none" />
+      <button id="attachBtn" type="button" title="إرفاق صورة أو PDF">ملف</button>
+      <input id="msgInput" type="text" placeholder="اكتب رسالتك هنا..." autocomplete="off" />
+      <button id="sendBtn" type="button">إرسال</button>
+    </footer>
+  </div>
     <script>
     const WORKER_URL = "https://nsk-ai-api-4b72.nawarkakhi15.workers.dev";
+    const ACCOUNT_STORAGE_KEY = "nsk_chat_account_name";
+    const MAX_FILE_BYTES = 6 * 1024 * 1024;
 
     const chatBox = document.getElementById("chatBox");
     const msgInput = document.getElementById("msgInput");
     const sendBtn = document.getElementById("sendBtn");
+    const attachBtn = document.getElementById("attachBtn");
+    const fileInput = document.getElementById("fileInput");
+    const fileBar = document.getElementById("fileBar");
+    const fileNameLabel = document.getElementById("fileNameLabel");
+    const clearFileBtn = document.getElementById("clearFileBtn");
     const statusText = document.getElementById("statusText");
     const contextMenu = document.getElementById("contextMenu");
     const menuCopyBtn = document.getElementById("menuCopyBtn");
     const menuEditBtn = document.getElementById("menuEditBtn");
     const toastBox = document.getElementById("toastBox");
+    const authOverlay = document.getElementById("authOverlay");
+    const accountInput = document.getElementById("accountInput");
+    const saveAccountBtn = document.getElementById("saveAccountBtn");
+    const accountBtn = document.getElementById("accountBtn");
 
+    let currentAccount = (localStorage.getItem(ACCOUNT_STORAGE_KEY) || "").trim();
+    let attachedFile = null;
     let selectedMsgEl = null;
     let longPressTimer = null;
+
+    function syncAccountUI() {
+      if (currentAccount) {
+        accountBtn.innerText = currentAccount;
+        authOverlay.classList.add("hidden");
+      } else {
+        accountBtn.innerText = "تسجيل حساب";
+        authOverlay.classList.remove("hidden");
+        setTimeout(() => accountInput.focus(), 50);
+      }
+    }
+
+    function saveAccountName() {
+      const val = accountInput.value.trim();
+      if (!val) {
+        accountInput.focus();
+        return;
+      }
+      currentAccount = val;
+      localStorage.setItem(ACCOUNT_STORAGE_KEY, currentAccount);
+      syncAccountUI();
+      appendMessage(`يا هلا ${currentAccount}! شو أخبارك وأيامك؟ احكيلي شو ع بالك اليوم.`, "bot");
+    }
+
+    saveAccountBtn.addEventListener("click", saveAccountName);
+    accountInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveAccountName();
+      }
+    });
+
+    accountBtn.addEventListener("click", () => {
+      accountInput.value = currentAccount;
+      authOverlay.classList.remove("hidden");
+      setTimeout(() => accountInput.focus(), 50);
+    });
+
+    function clearAttachment() {
+      attachedFile = null;
+      fileInput.value = "";
+      fileNameLabel.innerText = "";
+      fileBar.classList.remove("show");
+    }
+
+    attachBtn.addEventListener("click", () => {
+      fileInput.click();
+    });
+
+    clearFileBtn.addEventListener("click", clearAttachment);
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      if (file.size > MAX_FILE_BYTES) {
+        showToast("حجم الملف كبير (الحد 6MB)");
+        fileInput.value = "";
+        return;
+      }
+
+      const mimeType = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "");
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachedFile = {
+          name: file.name,
+          mimeType,
+          base64: String(reader.result || "")
+        };
+        fileNameLabel.innerText = file.name;
+        fileBar.classList.add("show");
+        showToast("تم إرفاق الملف");
+      };
+      reader.readAsDataURL(file);
+    });
 
     function showToast(text) {
       toastBox.innerText = text;
@@ -270,8 +532,7 @@
         openContextMenu(msgEl, e.clientX, e.clientY);
       });
     }
-
-    menuCopyBtn.addEventListener("click", () => {
+          menuCopyBtn.addEventListener("click", () => {
       if (!selectedMsgEl) return;
       const text = selectedMsgEl.innerText.trim();
       navigator.clipboard.writeText(text).then(() => {
@@ -294,59 +555,99 @@
       }
     });
 
-    function appendMessage(text, sender) {
+    function appendMessage(text, sender, fileLabel = "") {
       const msgEl = document.createElement("div");
       msgEl.className = `msg ${sender}`;
       msgEl.dataset.sender = sender;
-      msgEl.innerText = text;
+
+      if (fileLabel) {
+        const tagEl = document.createElement("div");
+        tagEl.className = "msg-file-tag";
+        tagEl.innerText = fileLabel;
+        msgEl.appendChild(tagEl);
+      }
+
+      if (text) {
+        const bodyEl = document.createElement("span");
+        bodyEl.innerText = text;
+        msgEl.appendChild(bodyEl);
+      }
+
       attachLongPress(msgEl);
       chatBox.appendChild(msgEl);
       chatBox.scrollTop = chatBox.scrollHeight;
       return msgEl;
     }
-          async function sendMessageToAI(userMessage) {
-      const response = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          prompt: userMessage
-        })
-      });
 
-      const rawText = await response.text();
-      let data = {};
+    async function sendMessageToAI(userMessage, fileObj) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+
       try {
-        data = JSON.parse(rawText);
-      } catch (_) {
-        data = { text: rawText };
-      }
+        const payload = {
+          message: userMessage,
+          prompt: userMessage,
+          userName: currentAccount
+        };
+        if (fileObj) {
+          payload.file = fileObj;
+        }
 
-      if (!response.ok) {
-        throw new Error(data.error || data.message || `خطأ من الخادم (${response.status})`);
-      }
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
 
-      return (
-        data.reply ||
-        data.response ||
-        data.text ||
-        data.output ||
-        data.candidates?.[0]?.content?.parts?.[0]?.text ||
-        rawText ||
-        "تم استلام الرد."
-      );
+        const rawText = await response.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          data = { text: rawText };
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || `خطأ من الخادم (${response.status})`);
+        }
+
+        return (
+          data.reply ||
+          data.response ||
+          data.text ||
+          data.output ||
+          data.candidates?.[0]?.content?.parts?.[0]?.text ||
+          rawText ||
+          "تم استلام الرد."
+        );
+      } catch (err) {
+        if (err.name === "AbortError") {
+          throw new Error("تأخر رد الخادم لأكثر من 30 ثانية، أعد المحاولة.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
     async function handleSend() {
       hideContextMenu();
+      if (!currentAccount) {
+        syncAccountUI();
+        return;
+      }
       const text = msgInput.value.trim();
-      if (!text) return;
+      const fileToSend = attachedFile;
+      if (!text && !fileToSend) return;
 
-      appendMessage(text, "user");
+      appendMessage(text, "user", fileToSend ? `📎 ${fileToSend.name}` : "");
       msgInput.value = "";
+      clearAttachment();
       msgInput.disabled = true;
+      attachBtn.disabled = true;
       sendBtn.disabled = true;
       statusText.style.color = "#34d399";
       statusText.innerText = "جاري التفكير...";
@@ -354,7 +655,7 @@
       const loadingMsg = appendMessage("جاري الاتصال بالمساعد...", "bot");
 
       try {
-        const reply = await sendMessageToAI(text);
+        const reply = await sendMessageToAI(text, fileToSend);
         loadingMsg.innerText = reply;
         statusText.style.color = "#34d399";
         statusText.innerText = "جاهز";
@@ -367,6 +668,7 @@
         statusText.innerText = "خطأ في الاتصال";
       } finally {
         msgInput.disabled = false;
+        attachBtn.disabled = false;
         sendBtn.disabled = false;
         chatBox.scrollTop = chatBox.scrollHeight;
         msgInput.focus();
@@ -374,6 +676,7 @@
     }
 
     document.querySelectorAll(".msg").forEach(attachLongPress);
+    syncAccountUI();
 
     sendBtn.addEventListener("click", handleSend);
     msgInput.addEventListener("keydown", (e) => {
